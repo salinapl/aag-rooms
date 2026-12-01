@@ -1,0 +1,32 @@
+:root {
+    --available: #198754;
+    --occupied: #dc3545;
+    --aag-bg: #2e2926;
+    --aag-fg: #dad5d2;
+}
+body {
+    color: var(--aag-bg);
+    background-color: var(--aag-bg);
+    font: 400 1.5vw "Merriweather Sans";
+}
+h1 {
+    color: var(--aag-fg);
+    padding: 1rem;
+    font: 600 3.5vw "Prompt";
+}
+ul {
+    display: flex;
+    flex-direction: column;
+    margin: 0 1rem;
+    padding: 0;
+}
+.aag-room-id a {
+    display: flex;
+    flex-direction: row;
+    background-color: var(--aag-fg);
+    color: var(--aag-bg);
+    text-decoration: none;
+    margin: 0.5rem 0;
+    padding: 1rem 1rem;
+    border-radius: 5px;
+}
