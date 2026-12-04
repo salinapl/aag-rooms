@@ -189,3 +189,43 @@ columns:
         type: url
         when:
           orauthurltoggle: true
+  bookings:
+    fields:
+      label: Fetched bookings
+      type: structure
+      fields:
+        id:
+          label: Event ID
+          type: text
+          disabled: true
+        title:
+          label: Title
+          type: text
+        start_date:
+          label: Start Date
+          type: date
+          time: true
+        end_date:
+          label: End Date
+          type: date
+          time: true
+        setup_time:
+          label: Setup (mins)
+          type: number
+        teardown_time:
+          label: Teardown (mins)
+          type: number
+        public:
+          label: Public Event
+          type: toggle
+          text:
+          - "Private"
+          - "Public"
+        moderation_state:
+          label: Status
+          type: text
+        room:
+          label: Room ID
+          type: text
+          disabled: true
+
