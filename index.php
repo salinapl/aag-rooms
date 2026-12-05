@@ -59,8 +59,9 @@ Kirby::plugin('salinapl/aag-rooms', [
 
                 // Gather list of room numbers to pull events for and assemble
                 // them into a url string for LibraryCalendar
-                $roomNumbers = $parentPage->children()->listed()->pluck('rnum');
-                $roomNumbers = array_unique(array_filter($roomNumbers));
+                $roomNumbers = array_unique(array_filter(array_map('trim', $roomPages->pluck('rmnum', ','))));
+                $validRoomNumbers = array_map('strval', $roomNumbers);
+                $bookingsByRoom = array_fill_keys($validRoomNumbers, []);
                 $roomsAssoc = array_combine($roomNumbers, $roomNumbers);
                 $queryString = http_build_query(['rooms' => $roomsAssoc]);
 
@@ -154,6 +155,7 @@ Kirby::plugin('salinapl/aag-rooms', [
                 $keptKeys = array_flip ([
                     'title', 
                     'id', 
+                    'contact_name',
                     'public', 
                     'setup_time', 
                     'start_date', 
@@ -169,7 +171,7 @@ Kirby::plugin('salinapl/aag-rooms', [
                     }
 
                     // Only allow approved room reservations and published library events
-                    $allowedStates = ['approved', 'published'];
+                    $allowedStates = ['approved', 'published', 'pending'];
                     if (!in_array($event['moderation_state'] ?? '', $allowedStates, true)) {
                         continue;
                     }
@@ -229,7 +231,20 @@ Kirby::plugin('salinapl/aag-rooms', [
                     return new Response("Sync completed with errors:\n" . implode("\n", $errors), 'text/plain', 500);
                 }
 
-                return new Response('Sync complete!', 'text/plain', 200);
+                //return new Response('Sync complete!', 'text/plain', 200);
+                // Debug sync
+                return new Response(
+                    json_encode([
+                        'status'            => 'Sync complete!',
+                        'assembled_url'     => $jsonUrl,
+                        'valid_room_nums'   => $roomNumbers,
+                        'raw_events_count'  => count($json),
+                        'first_raw_event'   => $json[0] ?? null,
+                        'bookings_by_room'  => $bookingsByRoom,
+                    ], JSON_PRETTY_PRINT | JSON_UNESCAPED_SLASHES),
+                    'application/json',
+                    200
+                );
             }
         ]
     ]

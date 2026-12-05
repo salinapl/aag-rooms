@@ -1,9 +1,6 @@
 <?php
 
-return function($page) {
-    // Set the default timezone 
-    $timezone = $page->parent()->timezoneConfig();
-    date_default_timezone_set($timezone);    
+return function($page) {    
 
     // Pull in the rest of the page configs
     if ($page->orauthurltoggle()->bool() == true) {
