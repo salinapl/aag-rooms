@@ -1,6 +1,7 @@
 :root {
     --available: #198754;
     --occupied: #dc3545;
+    --caution: #f3bb22;
     --aag-bg: #2e2926;
     --aag-fg: #dad5d2;
     --aag-bg2: #57585B;
@@ -47,6 +48,11 @@ h1 {
 }
 .aag-room-event {
     background-color: var(--aag-fg);
+}
+.aag-room-event>em {
+    background-color: var(--caution);
+    padding: 0.15rem;
+    border-radius: 5px;
 }
 .is-occupied a {
     border-left: 1rem solid var(--occupied);

@@ -88,10 +88,10 @@
             }
         ?>
         <article class="aag-room-card <?= $isOccupied ? 'is-occupied' : 'is-available' ?>">
-            <a href="<?= $room->pgbutton()->toUrl() ?>">
+            <a href="<?= $room->calendar_link()->toUrl() ?>">
                 <h1 class="aag-room-title"><?= $room->title() ?><span class="aag-room-status">&nbsp;-&nbsp;<?= esc($statusText) ?></span> </h1>
             <?php if ($isOccupied && $currentTitle): ?>
-                <p class="aag-room-event"><?= esc($currentTitle) ?> <?= $isPending ? '(Pending)' : '' ?></p>
+                <p class="aag-room-event"><?= esc($currentTitle) ?> <?= $isPending ? '<em>(Pending)</em>' : '' ?></p>
             <?php else: ?>
                 <p class="aag-room-event"></p>
             <?php endif ?>

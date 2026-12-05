@@ -1,138 +1,85 @@
 <?php
 
-return function($page) {    
-
-    // Pull in the rest of the page configs
-    if ($page->orauthurltoggle()->bool() == true) {
-        $authUrl = $page->authurl();
-    } else {
-        $authUrl = $page->parent()->authurl();
-    }
-    if ($page->orfeedurltoggle()->bool() == true) {
-        $feedUrl = $page->feedurl();
-    } else {
-        $feedUrl = $page->parent()->feedurl();
-    }
+return function($page) {
     
-    $feedFlags = $page->feedflags();
-    $jsonUrl = $feedUrl . $feedFlags;
+    function buildEventsArray($page, $isLoggedIn = false) {
+        $eventsArray = [];
 
-    // Pull in the oauth info from the env file
-    $lc_id = env('LC_API_ID');
-    $lc_secret = env('LC_API_SECRET');
-    $lc_user =  env('LC_API_USER');
-    $lc_pass =  env('LC_API_PASS');
+        // 1. Convert the synced bookings structure into your standard array format
+        foreach ($page->bookings()->toStructure() as $booking) {
+            $title = $booking->title()->value();
 
-    // Authorization code courtesy of 'https://auth0.com/docs/get-started/authentication-and-authorization-flow/client-credentials-flow/call-your-api-using-the-client-credentials-flow'
-    $curl = curl_init();
+            // Optional: swap private title if logged into the Panel
+            if ($isLoggedIn && str_starts_with($title, 'Private Reservation')) {
+                $contactName = $booking->contact_name()->value();
+                $title = "Private Reservation ({$contactName})";
+            }
 
-    curl_setopt_array($curl, [
-    CURLOPT_URL => "$authUrl",
-    CURLOPT_RETURNTRANSFER => true,
-    CURLOPT_ENCODING => "",
-    CURLOPT_MAXREDIRS => 10,
-    CURLOPT_TIMEOUT => 30,
-    CURLOPT_HTTP_VERSION => CURL_HTTP_VERSION_1_1,
-    CURLOPT_CUSTOMREQUEST => "POST",
-    CURLOPT_POSTFIELDS => "grant_type=client_credentials&client_id=$lc_id&client_secret=$lc_secret&username=$lc_user&password=$lc_pass",
-    CURLOPT_HTTPHEADER => [
-        "content-type: application/x-www-form-urlencoded"
-    ],
-    ]);
+            $eventsArray[] = [
+                'id'               => $booking->id()->value(),
+                'title'            => $title,
+                'setup_time'       => (int)$booking->setup_time()->or(0)->value(),
+                'start_date'       => $booking->start_date()->value(),
+                'end_date'         => $booking->end_date()->value(),
+                'teardown_time'    => (int)$booking->teardown_time()->or(0)->value(),
+                'moderation_state' => $booking->moderation_state()->value(),
+            ];
+        }
 
-    $lc_token_array = curl_exec($curl);
-    $err = curl_error($curl);
+        // Pull in the parent page closing times
+        $regularHours = (array)$page->parent()->hours()->yaml();
+        $closeMessage = (string)$page->parent()->closemessage();
 
-    curl_close($curl);
+        $today     = new DateTime();
+        $tomorrow  = (clone $today)->modify('+1 day');
+        $todayName = $today->format('l');
 
-    if ($err) {
-    echo "cURL Error #:" . $err;
-    } else {
+        $closeTime = $today->format('Y-m-d') . ' 23:00';
+        $openTime  = $tomorrow->format('Y-m-d') . ' 08:00'; // Fixed: defaulted to tomorrow
 
-    }
+        // Regular hours
+        if (!empty($regularHours)) {
+            $idx = array_search($todayName, array_column($regularHours, 'day'));
+            if ($idx !== false) {
+                $todayRow = $regularHours[$idx];
+                $nextRow  = $regularHours[($idx + 1) % count($regularHours)];
 
-    //decode json token array and extract access token
-    $lc_array_decode = json_decode($lc_token_array);
-    $lc_token = $lc_array_decode->access_token;
-
-    $curl = curl_init();
-
-    curl_setopt_array($curl, [
-    CURLOPT_URL => "$jsonUrl",
-    CURLOPT_RETURNTRANSFER => true,
-    CURLOPT_ENCODING => "",
-    CURLOPT_MAXREDIRS => 10,
-    CURLOPT_TIMEOUT => 30,
-    CURLOPT_HTTP_VERSION => CURL_HTTP_VERSION_1_1,
-    CURLOPT_CUSTOMREQUEST => "GET",
-    CURLOPT_HTTPHEADER => [
-        "authorization: Bearer $lc_token",
-        "content-type: application/json"
-    ],
-    ]);
-
-    $jsonFull = curl_exec($curl);
-
-    $err = curl_error($curl);
-
-    curl_close($curl);
-
-    if ($err) {
-    echo "cURL Error #:" . $err;
-    } else {
-
-    }
-    // End Auth0 contributed code
-
-    // Example json array data start
-
-    // $jsonFull = null;
-    // $jsonFull = F::read('/media/plugins/salinapl/aag-rooms/json/test_data.json');
-
-    // Example json array data end
-
-    // Decodes, cleans up, then rebuilds the json array
-    // Need to pull in page variables for some bits to work
-    function rebuildArray($json, $page) {
-        // List of keys to keep in the array then 
-        // flip array so keys not in array are removed
-        $keptKeys = [
-            'title', 
-            'id', 
-            'public', 
-            'setup_time', 
-            'start_date', 
-            'end_date', 
-            'teardown_time', 
-            'moderation_state'
-        ];
-        $keptKeys = array_flip($keptKeys);
-
-        // Pull in the array from the website
-        $jsonArray = json_decode($json, true);
-
-        // Filter out cancelled events from the array and reset array index
-        $jsonArray = array_values(
-            array_filter(
-                $jsonArray, 
-                fn($item) => ($item['moderation_state'] ?? null) !== 'cancelled'
-            )
-        );
-        $jsonArray = array_map(
-            fn(array $row) => array_intersect_key($row, $keptKeys),
-            $jsonArray
-        );
-
-        // Locate private events and rename them and add the event ID
-        foreach ($jsonArray as & $item) {
-            if (isset($item['public']) 
-                && ($item['public'] === false || $item['public'] === 'false')
-            ) {
-                $eventid = $item['id'];
-                $item['title'] = "Private Reservation ({$eventid})";
+                $closeTime = $today->format('Y-m-d') . ' ' . $todayRow['close'];
+                $openTime  = $tomorrow->format('Y-m-d') . ' ' . $nextRow['open'];
             }
         }
-        unset($item);
+
+        // Override Regular hours
+        $orHours = (array)$page->parent()->holiday_hours()->yaml();
+
+        foreach ($orHours as $row) {
+            if (empty($row['close_datetime'])) {
+                continue;
+            }
+
+            // Parse the combined datetime string (e.g., "2026-12-24 17:00:00")
+            $overrideDt = new DateTime($row['close_datetime']);
+
+            if ($overrideDt->format('Y-m-d') === $today->format('Y-m-d')) {
+                $closeTime = $overrideDt->format('Y-m-d H:i');
+                break;
+            }
+        }
+
+        // Append the closing event on load
+        $eventsArray[] = [
+            'title'            => trim((string)$closeMessage) ?: 'Closed',
+            'setup_time'       => 0,
+            'start_date'       => $closeTime,
+            'end_date'         => $openTime,
+            'teardown_time'    => 0,
+            'moderation_state' => 'approved',
+        ];
+
+        return $eventsArray;
+    }
+    /* OLD FUNCTION
+    function rebuildArray($json, $page) {
         
         // Pull in the parent page closing times
         // $parentPage = $page->parent();
@@ -199,6 +146,7 @@ return function($page) {
         $eventsArray = $jsonArray;
         return $eventsArray;
     }
+    */
 
     // Function to find the next gap in upcoming events greater than 90 minutes
     function findGap(
