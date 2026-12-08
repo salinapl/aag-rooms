@@ -231,8 +231,9 @@ Kirby::plugin('salinapl/aag-rooms', [
                     return new Response("Sync completed with errors:\n" . implode("\n", $errors), 'text/plain', 500);
                 }
 
-                //return new Response('Sync complete!', 'text/plain', 200);
+                return new Response('Sync complete!', 'text/plain', 200);
                 // Debug sync
+                /*
                 return new Response(
                     json_encode([
                         'status'            => 'Sync complete!',
@@ -245,6 +246,7 @@ Kirby::plugin('salinapl/aag-rooms', [
                     'application/json',
                     200
                 );
+                */
             }
         ]
     ]
