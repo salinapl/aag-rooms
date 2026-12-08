@@ -1,0 +1,73 @@
+:root {
+    --available: #198754;
+    --occupied: #dc3545;
+    --caution: #f3bb22;
+    --aag-bg: #2e2926;
+    --aag-fg: #dad5d2;
+    --aag-bg2: #57585B;
+}
+body {
+    color: var(--aag-bg);
+    background-color: var(--aag-bg);
+    font: 200 1.25rem "Merriweather Sans";
+}
+h1 {
+    color: var(--aag-fg);
+    font: 600 1.5rem "Prompt";
+    line-height: 1.5rem;
+}
+.aag-rooms-wrapper {
+    display: flex;
+    min-width: 900px;
+    flex-direction: row;
+    flex-wrap: wrap;
+    gap: 1rem;
+    padding: 1rem;
+}
+.aag-room-card {
+    flex: 0 0 calc(50% - 0.5rem);
+}
+.aag-room-card a {
+    display: grid;
+    height:100%;
+    grid-template-columns: 1fr;
+    grid-template-rows: 0fr 1fr 0fr;
+    color: var(--aag-bg);
+    text-decoration: none;
+    border-radius: 5px;
+}
+.aag-room-card a>p, .aag-room-card a>h1 {
+    margin: 0;
+    padding: 0.25rem 0.5rem;
+    
+}
+.aag-room-title {
+    color: var(--aag-bg);
+    border-top-right-radius: 5px;
+    background-color: var(--aag-fg);
+}
+.aag-room-event {
+    background-color: var(--aag-fg);
+}
+.aag-room-event>em {
+    background-color: var(--caution);
+    padding: 0.15rem;
+    border-radius: 5px;
+}
+.is-occupied a {
+    border-left: 1rem solid var(--occupied);
+    border-radius: 5px;
+}
+.is-available a {
+    border-left: 1rem solid var(--available);
+    border-radius: 5px;
+}
+.aag-rescount {
+    padding: 0.25rem 0.5rem;
+    border-top: 1px solid var(--aag-bg);
+    grid-row-start: 3;
+    font: 200 .95rem "Merriweather Sans";
+    color: #fff;
+    background-color: var(--aag-bg2);
+    border-bottom-right-radius: 5px;
+}
