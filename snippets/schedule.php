@@ -1,5 +1,5 @@
 <ul class="schedule">
-    <?php foreach($arrayReady as $jsonData): ?>
+    <?php foreach($eventsArray as $jsonData): ?>
         <?php
             $start_time = strtotime($jsonData['start_date']);
             $end_time = strtotime($jsonData['end_date']);

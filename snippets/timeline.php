@@ -1,4 +1,7 @@
 <?php
+    // Fallback to empty array if passed undefined
+    $eventsArray = $eventsArray ?? [];
+    
     $now = time();
     $minute = date('i', $now);
     $second = date('s', $now);
@@ -6,18 +9,21 @@
     $timelineStart = strtotime(date('H:', $now) . $offset . ':00');
     $window = 3 * 60 * 60;  // 3 hr window
 
-    // build your slots in 30 min increments:
+    // build slots in 30 min increments:
     $timelineEnd = $timelineStart + $window;
-        $slots = [];
+    $slots = [];
 
     for ($t = $timelineStart; $t < $timelineEnd; $t += 1800) {
         $slots[] = date('g:ia', $t);
     }
 
     // Count upcoming events after the window 
-    // starts at -1 to account for closing event
-    $upcomingEvents = -1;
-    foreach ($arrayReady as $data) {
+    $upcomingEvents = 0;
+    foreach ($eventsArray as $data) {
+        // Skip the closing block
+        if (!empty($data['is_closing'])) {
+        continue;
+        }
         $start = is_int($data['start_date'])
             ? $data['start_date']
             : strtotime($data['start_date']);
@@ -38,8 +44,8 @@
         <?php endforeach; ?>
     </div>
     <div class="events-column">
-        <?php if (!empty($arrayReady)): ?>
-            <?php foreach($arrayReady as $data): ?>
+        <?php if (!empty($eventsArray)): ?>
+            <?php foreach($eventsArray as $data): ?>
                 <?php 
                     $start = is_int($data['start_date'])
                             ? $data['start_date']
@@ -84,7 +90,7 @@
 
                 ?>
                 <div class="<?= $classAttr ?>" style="--start: <?= $startRow ?>; --end: <?= $endRow ?>;">
-                    <?= date('g:ia', strtotime($data['start_date'])); ?> - <?= date('g:ia', strtotime($data['end_date'])); ?>: <?= htmlspecialchars($data['title']) ?>
+                    <?= date('g:ia', $start); ?> - <?= date('g:ia', $end); ?>: <?= htmlspecialchars($data['title']) ?>
                 </div>
             <?php endforeach ?>
         <?php else: ?>

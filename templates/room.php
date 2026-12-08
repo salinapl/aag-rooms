@@ -30,8 +30,8 @@
     </head>
     <body class="font-small">
         <?php 
-            // Check roomStatus and set text
-            $roomState = $roomStatus ? "Available" : "Occupied";
+            // Check isOccupied and set text
+            $roomState = $isOccupied ? "Occupied" : "Available";
         ?>
         <div class="headline" style="background-color: var(<?= "--" . strtolower($roomState); ?>);">
             <h1 class="font-headline"><?= $page->title() ?></h1>
@@ -44,7 +44,7 @@
             <p class="notice font-large"><?= $page->notice() ?></p>
         <?php endif ?>
         <div class ="flex-horz-wrapper">
-        <?php if(count($arrayReady) === 1):  ?>
+        <?php if(count($eventsArray) === 1):  ?>
 
         <?php else: ?>
             <div class="main">
@@ -55,7 +55,7 @@
         <?php endif ?>
             <div class="sidebar font-small">
                 <p>
-                    <?= $timeText ?>
+                    <?= $statusText ?>
                     
                 </p>
                 <div class="description"> <?= $page->description()->kirbytext() ?></div>
