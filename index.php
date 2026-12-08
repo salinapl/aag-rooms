@@ -20,6 +20,7 @@ Kirby::plugin('salinapl/aag-rooms', [
     'templates' => [
         'rooms' => __DIR__ . '/templates/rooms.php',
         'room' => __DIR__ . '/templates/room.php',
+        'room.json' => __DIR__ . '/templates/room.json.php',
         'aag-reserve' => __DIR__ . '/templates/aag-reserve.php'
     ],
     'snippets' => [
