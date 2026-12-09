@@ -1,5 +1,24 @@
 Title: Rooms
 fields:
+  page_refresh:
+    width: 1/2
+    label: Toggle Auto refresh
+    type: toggle
+    default: true
+  empty_refresh_time:
+    width: 1/2
+    type: gap
+    when:
+      page_refresh: false
+  refresh_time:
+    width: 1/2
+    label: Refresh Interval (Seconds)
+    type: number
+    min: 60
+    interval: 30
+    default: 600
+    when:
+      page_refresh: true
   closemessage:
     label: Closing Event text
     type: text
@@ -54,6 +73,9 @@ fields:
 columns:
   - width: 2/3
     fields:
+      - page_refresh
+      - empty_refresh_time
+      - refresh_time
       - closemessage
       - hours
       - holiday_hours
@@ -63,3 +85,4 @@ columns:
   - width: 1/1
     fields:
       - aagroom_settings
+

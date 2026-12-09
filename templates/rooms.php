@@ -10,6 +10,9 @@
         <?= css('/media/plugins/salinapl/aag-rooms/fonts/Merriweather-Sans-master/fonts.css') ?>
         <?= css('/media/plugins/salinapl/aag-rooms/css/template/aag-rooms.css') ?>
     <title><?= $page->title() ?> - Current Statuses</title>
+<?php if ($page->page_refresh()->bool()): ?>
+    <meta http-equiv="refresh" content="<?= (int)$page->refresh_time()->value() ?>">
+<?php endif ?>
 </head>
 <div class="aag-rooms-wrapper" role="main">
     <?php foreach ($site->page('rooms')->children() as $room): ?>
