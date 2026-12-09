@@ -1,7 +1,7 @@
 {
     "name": "salinapl/aag-rooms",
     "description": "A Simple and flexible room reservation status display for e-paper or other non-touch displays.",
-    "version": "1.0.1",
+    "version": "6.0.1",
     "license": "MIT",
     "authors": [
         {
@@ -10,8 +10,8 @@
         }
     ],
     "require": {
-    "php": "~8.1.0 || ~8.2.0 || ~8.3.0 || ~8.4.0",
-    "getkirby/cms": "^5.0"
+    "php": "~8.3.0 || ~8.4.0 || ~8.5.0 || ~8.6.0",
+    "getkirby/cms": "^6.0"
     },
     "config": {
         "allow-plugins": {
