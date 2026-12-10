@@ -71,3 +71,17 @@ h1 {
     background-color: var(--aag-bg2);
     border-bottom-right-radius: 5px;
 }
+@media screen and (max-width: 900px) {
+.aag-rooms-wrapper {
+    display: flex;
+    min-width: 400px;
+    flex-direction: row;
+    flex-wrap: wrap;
+    gap: 0.25rem;
+    padding: 0.5rem;
+    scrollbar-width: none;
+}
+.aag-room-card {
+    flex: 0 0 100%;
+}
+}
