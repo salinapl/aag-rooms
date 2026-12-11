@@ -1,22 +1,28 @@
 {
     "name": "salinapl/aag-rooms",
     "description": "A Simple and flexible room reservation status display for e-paper or other non-touch displays.",
-    "version": "6.0.1",
     "license": "MIT",
+    "type": "kirby-plugin",
+    "version": "6.0.2",
+    "extra": {
+        "kirby": {
+            "compatible": "^6.0"
+        }
+    },
     "authors": [
         {
             "name": "Salina Public Library",
-            "email": "tech.lib@salinapublic.org"
+            "email": "tech.lib@salinapublic.org",
+            "homepage": "https://github.com/salinapl/aag-rooms"
         }
     ],
     "require": {
-    "php": "~8.3.0 || ~8.4.0 || ~8.5.0 || ~8.6.0",
-    "getkirby/cms": "^6.0"
+        "getkirby/composer-installer": "^1.1"
     },
     "config": {
+        "optimize-autoloader": true,
         "allow-plugins": {
             "getkirby/composer-installer": true
-        },
-        "optimize-autoloader": true
+        }
     }
 }
